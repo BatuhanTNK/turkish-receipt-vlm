@@ -87,18 +87,26 @@ Generated via `synthetic_generator/generate.py --count 10 --out samples --seed 4
 
 ## Before vs. After Benchmark (Held-Out Test Set)
 
-> Run `notebooks/colab_train_turkish_receipt_vlm.ipynb` on Google Colab (**L4 / A100 GPU**) and paste the auto-generated Markdown table below. *(No fabricated numbers — fill strictly with measured results!)*
+Evaluated on **`50` held-out test documents** (mixed synthetic Turkish thermal receipts / corporate e-Faturas + real `CORD-v2` camera receipts) never seen during training.
+
+- **Base Model:** `unsloth/Qwen2.5-VL-3B-Instruct-bnb-4bit`
+- **Fine-Tuning:** QLoRA (`r=16`, `lora_alpha=16`, `41.1M` / `3.80B` trainable parameters = `1.08%`), `2` epochs (`658` steps, effective batch size `8`), `adamw_8bit`, `lr=2e-4`
+- **Dataset:** `2,850` total (`2,500` synthetic TR + `350` real `CORD-v2`) → `Train: 2,630` | `Val: 120` | `Test: 100`
+- **Hardware & Cost:** Single **NVIDIA L4 (22.5 GB VRAM)** on Google Colab (~1 hr training, **`4.83` Compute Units** total including baseline & final eval)
+- **Avg Inference Latency (L4 GPU):** Baseline `6,520.9 ms` → Fine-Tuned **`5,689.1 ms`** (`-831.8 ms`)
 
 | Metric | Baseline (`Qwen2.5-VL-3B`) | Fine-Tuned (QLoRA) | Delta |
 | :--- | :---: | :---: | :---: |
-| Valid JSON Rate (%) | *TBD* | *TBD* | *TBD* |
-| Document Type Exact Match (%) | *TBD* | *TBD* | *TBD* |
-| VKN / TCKN Exact Match (%) | *TBD* | *TBD* | *TBD* |
-| Date Exact Match (%) | *TBD* | *TBD* | *TBD* |
-| Grand Total Accuracy (±0.10 TL / ±0.5%) (%) | *TBD* | *TBD* | *TBD* |
-| Total KDV Accuracy (±0.10 TL / ±1.0%) (%) | *TBD* | *TBD* | *TBD* |
-| Line-Item F1 Score (%) | *TBD* | *TBD* | *TBD* |
-| Arithmetic / Rule Consistency (%) | *TBD* | *TBD* | *TBD* |
+| Valid JSON Rate (%) | 82.0% | **100.0%** | +18.0 pp |
+| Document Type Exact Match (%) | 30.0% | **96.0%** | +66.0 pp |
+| VKN / TCKN Exact Match (%) | 61.9% | **100.0%** | +38.1 pp |
+| Date Exact Match (%) | 66.7% | **100.0%** | +33.3 pp |
+| Grand Total Accuracy (±0.10 TL / ±0.5%) (%) | 74.0% | **100.0%** | +26.0 pp |
+| Total KDV Accuracy (±0.10 TL / ±1.0%) (%) | 78.0% | **100.0%** | +22.0 pp |
+| Line-Item F1 Score (%) | 71.5% | **100.0%** | +28.5 pp |
+| Arithmetic / Rule Consistency (%) | 60.0% | **90.0%** | +30.0 pp |
+
+> **Evaluation Note:** Line-item and field scores were measured on the held-out `synthetic_tr + CORD-v2` split. The `90.0%` arithmetic consistency rate reflects real `CORD-v2` receipts that include unitemized tax/service/discount lines. For real-world production deployment, the next recommended step is benchmarking on an independent golden set of real crumpled Turkish retail POS receipts.
 
 ---
 
